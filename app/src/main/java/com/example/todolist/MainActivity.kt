@@ -139,9 +139,9 @@ class MainActivity : Activity() {
             doneButton.text = if (item.done) "✓" else "○"
             textView.text = item.text
             textView.paintFlags = if (item.done) {
-                textView.paintFlags or Paint.STRIKE_THROUGH_FLAG
+                textView.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
             } else {
-                textView.paintFlags and Paint.STRIKE_THROUGH_FLAG.inv()
+                textView.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
             }
 
             doneButton.setOnClickListener { toggle(item.id) }
