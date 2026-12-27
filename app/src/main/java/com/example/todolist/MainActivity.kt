@@ -3,6 +3,7 @@ package com.example.todolist
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Context
+import android.graphics.Color
 import android.graphics.Paint
 import android.os.Bundle
 import android.view.View
@@ -19,6 +20,7 @@ class MainActivity : Activity() {
 
     private lateinit var input: EditText
     private lateinit var summary: TextView
+    private lateinit var emptyView: TextView
     private lateinit var adapter: TodoAdapter
     private val todos = mutableListOf<Todo>()
     private var nextId = 1L
@@ -29,6 +31,7 @@ class MainActivity : Activity() {
 
         input = findViewById(R.id.input)
         summary = findViewById(R.id.summary)
+        emptyView = findViewById(R.id.empty_view)
         val listView = findViewById<ListView>(R.id.todo_list)
         adapter = TodoAdapter()
         listView.adapter = adapter
@@ -101,7 +104,9 @@ class MainActivity : Activity() {
     private fun refresh() {
         adapter.notifyDataSetChanged()
         val done = todos.count { it.done }
-        summary.text = "共 ${todos.size} 项 · 已完成 $done 项"
+        val left = todos.size - done
+        summary.text = "还剩 $left 项 · 已完成 $done 项"
+        emptyView.visibility = if (todos.isEmpty()) View.VISIBLE else View.GONE
     }
 
     private fun save() {
@@ -136,8 +141,16 @@ class MainActivity : Activity() {
             val textView = view.findViewById<TextView>(R.id.todo_text)
             val deleteButton = view.findViewById<Button>(R.id.todo_delete)
 
+            val primary = resources.getColor(R.color.primary, theme)
             doneButton.text = if (item.done) "✓" else "○"
+            doneButton.setBackgroundResource(
+                if (item.done) R.drawable.bg_done_checked else R.drawable.bg_done
+            )
+            doneButton.setTextColor(if (item.done) Color.WHITE else primary)
             textView.text = item.text
+            textView.setTextColor(
+                resources.getColor(if (item.done) R.color.text_done else R.color.text, theme)
+            )
             textView.paintFlags = if (item.done) {
                 textView.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
             } else {
